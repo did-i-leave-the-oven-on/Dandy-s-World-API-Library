@@ -179,8 +179,7 @@ end
 
 -- game variables
 API.LobbyPlaceID = 16116270224
-API.RunPlaceID = 16552821455
-API.LabPlaceID = 5569032992
+API.RunPlaceID = 5569032992
 API.RoleplayServerID = 18984416148
 
 API.InLobby = placeid == API.LobbyPlaceID
@@ -193,6 +192,7 @@ API.Elevator = API.InRun and ws:WaitForChild("Elevators"):WaitForChild("Elevator
 API.FakeElevator = nil
 API.GameInfoFolder = API.InRun and ws:WaitForChild("Info") or nil
 API.RoomFolder = API.InRun and ws:WaitForChild("CurrentRoom") or nil
+API.LostsFolder = API.InRun and ws:WaitForChild("SpectatorGhosts") or nil
 
 API.TwistedsFolder = nil
 API.ItemsFolder = nil
@@ -528,6 +528,8 @@ function API.Get(ins: string?)
 		return API.MachinesFolder
 	elseif ins == "starpillows" then
 		return API.StarPillowsFolder
+	elseif ins == "losts" or ins == "spectatorghosts" then
+		return API.LostsFolder
 	elseif ins == "elevator" then
 		return API.Elevator
 	elseif ins == "fakelevator" then
