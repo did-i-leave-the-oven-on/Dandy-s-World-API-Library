@@ -531,7 +531,7 @@ function API.Get(ins: string?)
 		return API.LostsFolder
 	elseif ins == "elevator" then
 		return API.Elevator
-	elseif ins == "fakelevator" then
+	elseif ins == "fakelevator" or ins == "brokenelevator then
 		return API.FakeElevator
 	end
 end --[[
