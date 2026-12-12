@@ -857,10 +857,10 @@ function API.GetMachineTypeOfPlayerExtracting(player: Instance?)
 	end
 
 	local possibleslots = {
-		{ slot = info.slot1, mtype = info.machtype },
-		{ slot = info.slot2, mtype = info.machtype2 },
-		{ slot = info.slot3, mtype = info.machtype3 },
-		{ slot = info.slot4, mtype = info.machtype4 },
+		{ slot = info.slot1, mtype = info.machineType },
+		{ slot = info.slot2, mtype = info.machineType2 },
+		{ slot = info.slot3, mtype = info.machineType3 },
+		{ slot = info.slot4, mtype = info.machineType4 },
 	}
 
 	if player.Character then
@@ -1120,7 +1120,7 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 	API.Assert(API.InRun == true, ".GetMachineInfo: You can only use this function in a run.")
 	API.Assert(machine ~= nil and typeof(machine) == "Instance", ".GetMachineInfo: Invalid \"machine\" parameter. Make sure \"machine\" is an Instance.")
 
-	give = give or "table" -- type, position, position2, completed, posessed, debuffed, inspired, machtype, machtype2, machtype3, machtype4, slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8, table
+	give = give or "table" -- type, position, position2, completed, posessed, debuffed, inspired, machineType, machineType2, machineType3, machineType4, slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8, table
 	API.Assert(typeof(give) == "string", ".GetMachineInfo: Invalid \"give\" parameter. Make sure \"give\" is a string.")
 
 	local fallbackCF = CFrame.new(0, 0, 0)
@@ -1178,10 +1178,10 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 		posessed = getvalue(machinestats, "Connie", false),
 		debuffed = machine:GetAttribute("BrushaDebuffed") or false,
 		inspired = machine:GetAttribute("Inspired") or false,
-		machtype = machtype,
-		machtype2 = machtype2,
-		machtype3 = machtype3,
-		machtype4 = machtype4,
+		machineType = machtype,
+		machineType2 = machtype2,
+		machineType3 = machtype3,
+		machineType4 = machtype4,
 		slot1 = active,
 		slot2 = active2,
 		slot3 = active3,
