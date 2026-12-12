@@ -1116,46 +1116,70 @@ local function getvalue(folder, child, fallback)
 	return (obj and obj.Value ~= nil) and obj.Value or fallback
 end
 
+local slotfolders = {
+	[1] = "TeleportPositions",
+	[2] = "TeleportPositions_Mirror",
+	[3] = "TeleportPositions_S3",
+	[4] = "TeleportPositions_S4",
+	[5] = "TeleportPositions_S5",
+	[6] = "TeleportPositions_S6",
+	[7] = "TeleportPositions_S7",
+	[8] = "TeleportPositions_S8",
+}
+
 function API.GetMachineInfo(machine: Instance?, give: string?)
 	API.Assert(API.InRun == true, ".GetMachineInfo: You can only use this function in a run.")
 	API.Assert(machine ~= nil and typeof(machine) == "Instance", ".GetMachineInfo: Invalid \"machine\" parameter. Make sure \"machine\" is an Instance.")
 
-	give = give or "table" -- type, position, position2, completed, posessed, debuffed, inspired, machineType, machineType2, machineType3, machineType4, slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8, table
+	give = give or "table"
 	API.Assert(typeof(give) == "string", ".GetMachineInfo: Invalid \"give\" parameter. Make sure \"give\" is a string.")
 
-	local fallbackCF = CFrame.new(0, 0, 0)
-	local tpFolder = machine:FindFirstChild("TeleportPositions")
-	local position = getoffset(tpFolder, "TeleportPosition") or fallbackCF
-	local position2 = fallbackCF
+	local teleportpositions = machine:FindFirstChild("TeleportPositions")
 
 	local dualmachine = machine:GetAttribute("IsDualGen")
 	local quadmachine = machine:GetAttribute("MachineFamily") == "QUAD"
 	local thebigone = machine:GetAttribute("MachineFamily") == "OCTA"
 
-	if dualmachine then
-		local mirror = machine:FindFirstChild("TeleportPositions_Mirror")
-		position2 = getoffset(mirror, "TeleportPosition") or fallbackCF
+	local slotcount = thebigone and 8 or (quadmachine and 4) or (dualmachine and 2) or 1
+
+	local rawtypes = {
+		[1] = machine:GetAttribute("MinigameType"),
+		[2] = machine:GetAttribute("Prompt2MinigameType"),
+		[3] = machine:GetAttribute("Prompt3MinigameType"),
+		[4] = machine:GetAttribute("Prompt4MinigameType")
+	}
+
+	local slotpositions = {}
+	local slottypes = {}
+	for slot = 1, slotcount do
+		local folder = (slot == 1) and teleportpositions or machine:FindFirstChild(slotfolders[slot])
+		local raw = rawtypes[slot]
+
+		local cf = nil
+		if folder then
+			if raw == "MovementTreadmill" then
+				cf = getoffset(folder, "TreadmillTeleportPosition")
+			end
+			cf = cf or getoffset(folder, "TeleportPosition")
+		end
+
+		slotpositions[slot] = cf
+		slottypes[slot] = raw and mapmachinetype(raw) or "Normal"
 	end
 
-	local raw = machine:GetAttribute("MinigameType")
-	local machtype = mapmachinetype(raw)
-	if raw == "MovementTreadmill" then
-		position = getoffset(tpFolder, "TreadmillTeleportPosition") or position
-	end
+	local position = slotpositions[1] or nil
+	local position2 = slotpositions[2] or nil
 
-	local machtype2 = dualmachine and mapmachinetype(machine:GetAttribute("Prompt2MinigameType")) or "Normal"
-	if dualmachine and machine:GetAttribute("Prompt2MinigameType") == "MovementTreadmill" then
-		position2 = getoffset(machine:FindFirstChild("TeleportPositions_Mirror"), "TreadmillTeleportPosition") or position2
-	end
-
-	local machtype3 = quadmachine and mapmachinetype(machine:GetAttribute("Prompt3MinigameType")) or "Normal"
-	local machtype4 = quadmachine and mapmachinetype(machine:GetAttribute("Prompt4MinigameType")) or "Normal"
+	local machtype = slottypes[1]
+	local machtype2 = dualmachine and slottypes[2] or "Normal"
+	local machtype3 = slotcount >= 3 and slottypes[3] or "Normal"
+	local machtype4 = slotcount >= 4 and slottypes[4] or "Normal"
 
 	local resolvedtype = machtype
-	if quadmachine then
-		resolvedtype = ("Quad %s, %s, %s, and %s"):format(machtype, machtype2, machtype3, machtype4)
-	elseif thebigone then
+	if thebigone then
 		resolvedtype = "THE BIG ONE"
+	elseif quadmachine then
+		resolvedtype = ("Quad %s, %s, %s, and %s"):format(machtype, machtype2, machtype3, machtype4)
 	elseif dualmachine then
 		resolvedtype = ("Dual %s and %s"):format(machtype, machtype2)
 	end
@@ -1174,6 +1198,9 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 		type = resolvedtype,
 		position = position,
 		position2 = position2,
+		slotcount = slotcount,
+		slotpositions = slotpositions,
+		slottypes = slottypes,
 		completed = getvalue(machinestats, "Completed", false),
 		posessed = getvalue(machinestats, "Connie", false),
 		debuffed = machine:GetAttribute("BrushaDebuffed") or false,
