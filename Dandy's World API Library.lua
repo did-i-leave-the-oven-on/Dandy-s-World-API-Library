@@ -1124,7 +1124,7 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 	API.Assert(API.InRun == true, ".GetMachineInfo: You can only use this function in a run.")
 	API.Assert(machine ~= nil and typeof(machine) == "Instance", ".GetMachineInfo: Invalid \"machine\" parameter. Make sure \"machine\" is an Instance.")
 
-	give = give or "table"
+	give = give or "table" -- type, position, position2, slotCount, slotPositions, slotTypes, completed, possessed, debuffed, inspired, machineType, machineType2, machineType3, machineType4, slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8, table
 	API.Assert(typeof(give) == "string", ".GetMachineInfo: Invalid \"give\" parameter. Make sure \"give\" is a string.")
 
 	local teleportpositions = machine:FindFirstChild("TeleportPositions")
@@ -1191,9 +1191,9 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 		type = resolvedtype,
 		position = position,
 		position2 = position2,
-		slotcount = slotcount,
-		slotpositions = slotpositions,
-		slottypes = slottypes,
+		slotCount = slotcount,
+		slotPositions = slotpositions,
+		slotTypes = slottypes,
 		completed = getvalue(machinestats, "Completed", false),
 		possessed = getvalue(machinestats, "Connie", false),
 		debuffed = machine:GetAttribute("BrushaDebuffed") or false,
