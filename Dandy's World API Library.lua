@@ -236,11 +236,10 @@ end
 API.ItemNameMaps, API.InvertedItemNameMaps = {
 	["Air Horn"] = "AirHorn",
 	["Alarm Clock"] = "AlarmClock",
-	["Bandage"] = "Bandage",
 	["Bonbon"] = "BonBon",
 	["Bottle o' Pop"] = "PopBottle",
 	["Box o' Chocolates"] = "ChocolateBox",
-	["Chocolate"] = "Chocolate",
+	["Dandicus Cornicus"] = "CandyCorn",
 	["Christmas Cookie"] = "ChristmasCookie",
 	["Easter Egg"] = "DandyEasterEggs",
 	["Eject Button"] = "EjectButton",
@@ -251,10 +250,7 @@ API.ItemNameMaps, API.InvertedItemNameMaps = {
 	["Gumballs"] = "Gumball",
 	["Glitter Glue"] = "GlitterGlue",
 	["Health Kit"] = "HealthKit",
-	["Instructions"] = "Instructions",
-	["Jawbreaker"] = "Jawbreaker",
 	["Jumper Cable"] = "JumperCable",
-	["Pop"] = "Pop",
 	["Protein Bar"] = "ProteinBar",
 	["Research Capsule"] = "ResearchCapsule",
 	["Skill Check Candy"] = "SkillCheckCandy",
@@ -262,9 +258,6 @@ API.ItemNameMaps, API.InvertedItemNameMaps = {
 	["Speed Candy"] = "SpeedCandy",
 	["Stamina Candy"] = "StaminaCandy",
 	["Stealth Candy"] = "StealthCandy",
-	["Stopwatch"] = "Stopwatch",
-	["Tape"] = "Tape",
-	["Valve"] = "Valve"
 }, {}
 for k, v in pairs(API.ItemNameMaps) do
 	API.InvertedItemNameMaps[v] = k
@@ -368,7 +361,7 @@ function API.MapName(name: string?)
 		end
 	end
 
-	return API.ItemNameMaps[name] or API.InvertedItemNameMaps[name] or name
+	return API.InvertedItemNameMaps[name] or API.ItemNameMaps[name] or name
 end --[[
 example usage:
 
