@@ -526,7 +526,7 @@ function API.Get(ins: string?)
 		return API.Elevator
 	elseif ins == "fakelevator" or ins == "brokenelevator" then
 		return API.FakeElevator
-end
+	end
 end --[[
 example usage:
 
@@ -1195,7 +1195,7 @@ function API.GetMachineInfo(machine: Instance?, give: string?)
 		slotpositions = slotpositions,
 		slottypes = slottypes,
 		completed = getvalue(machinestats, "Completed", false),
-		posessed = getvalue(machinestats, "Connie", false),
+		possessed = getvalue(machinestats, "Connie", false),
 		debuffed = machine:GetAttribute("BrushaDebuffed") or false,
 		inspired = machine:GetAttribute("Inspired") or false,
 		machineType = machtype,
@@ -1220,7 +1220,7 @@ local machine = API.Get("machines"):GetChildren()[1]
 
 print(API.GetMachineInfo(machine, "type")) → "Treadmill"
 print(API.GetMachineInfo(machine, "completed")) → false
-print(API.GetMachineInfo(machine, "posessed")) → true
+print(API.GetMachineInfo(machine, "possessed")) → true
 
 local info = API.GetMachineInfo(machine)
 print(info.type .. " machine | debuffed: " .. tostring(info.debuffed) .. " | inspired: " .. tostring(info.inspired)) → "Treadmill machine | debuffed: false | inspired: true"
