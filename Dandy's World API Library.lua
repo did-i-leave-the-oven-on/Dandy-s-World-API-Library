@@ -361,7 +361,7 @@ function API.MapName(name: string?)
 		end
 	end
 
-	return API.InvertedItemNameMaps[name] or API.ItemNameMaps[name] or name
+	return API.ItemNameMaps[name] or API.InvertedItemNameMaps[name] or name
 end --[[
 example usage:
 
