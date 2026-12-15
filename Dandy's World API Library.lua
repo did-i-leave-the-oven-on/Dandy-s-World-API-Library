@@ -508,7 +508,7 @@ function API.Get(ins: string?)
 
 	if ins == "room" then
 		return API.RoomFolder:FindFirstChildWhichIsA("Model") or nil
-	elseif ins == "freearea" then
+	elseif ins == "freearea" or ins == "free area" then
 		return API.FreeAreaFolder
 	elseif ins == "players" then
 		return API.PlayersFolder
@@ -518,13 +518,13 @@ function API.Get(ins: string?)
 		return API.TwistedsFolder
 	elseif ins == "machines" then
 		return API.MachinesFolder
-	elseif ins == "starpillows" then
+	elseif ins == "starpillows" or ins == "star pillows" then
 		return API.StarPillowsFolder
-	elseif ins == "losts" or ins == "spectatorghosts" then
+	elseif ins == "losts" or ins == "spectatorghosts" or ins == "spectators" then
 		return API.LostsFolder
 	elseif ins == "elevator" then
 		return API.Elevator
-	elseif ins == "fakelevator" or ins == "brokenelevator" then
+	elseif ins == "fakelevator" or ins == "brokenelevator" or ins == "broken elevator" then
 		return API.FakeElevator
 	end
 end --[[
