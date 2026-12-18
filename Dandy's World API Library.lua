@@ -1724,9 +1724,10 @@ function API.GetTwistedResearchFromPlayer(twisted: Instance? | string?, player: 
 		twisted = twisted.Name
 	end
 
-	local researchfolder = rst:FindFirstChild("PlayerData"):FindFirstChild(playerid):FindFirstChild("Research")
+	local researchfolder = rst:FindFirstChild("PlayerData"):FindFirstChild(playerid):FindFirstChild("Research") or nil
+	local research = researchfolder and researchfolder:FindFirstChild(twisted)
 
-	return researchfolder and researchfolder:FindFirstChild(twisted).Value or 0
+	return research and research.Value or 0
 end --[[
 example usage:
 
