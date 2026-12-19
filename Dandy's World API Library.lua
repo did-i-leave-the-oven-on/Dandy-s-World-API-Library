@@ -38,15 +38,15 @@ local placeid = game.PlaceId
 local debugmode = loadArgs.debugMode or false
 local coloredconsole = loadArgs.coloredConsole or true
 
-local CC = {
-	cols = {
+local ColoredConsole = {
+	Colors = {
 		["o"] = "255, 255, 255",
 		["err"] = "255, 120, 120",
 		["succ"] = "80, 255, 80",
 		["w"] = "245, 242, 66",
 		["i"] = "104, 143, 252",
 	},
-	registry = {}
+	Registry = {}
 }
 
 if coloredconsole then
@@ -65,7 +65,7 @@ if coloredconsole then
 					continue
 				end
 
-				for raw, rich in pairs(CC.registry) do
+				for raw, rich in pairs(ColoredConsole.Registry) do
 					if #v.Text >= #raw and string.sub(v.Text, -#raw) == raw then
 						local prefix = string.sub(v.Text, 1, #v.Text - #raw)
 
@@ -80,8 +80,8 @@ if coloredconsole then
 	end)
 end
 
-function CC.print(color, text, size)
-	if not CC.cols[color] then return end
+function ColoredConsole.print(color, text, size)
+	if not ColoredConsole.Colors[color] then return end
 	text = tostring(text)
 
 	local detect = "[Sprout]:"
@@ -91,9 +91,9 @@ function CC.print(color, text, size)
 		local character = 'rgb(255, 87, 87)'
 		local rest = text:sub(#detect + 1)
 
-		richtext = '<font color="' .. character .. '">' .. detect .. '</font><font color="rgb(' .. CC.cols[color] .. ')">' .. rest .. '</font>'
+		richtext = '<font color="' .. character .. '">' .. detect .. '</font><font color="rgb(' .. ColoredConsole.Colors[color] .. ')">' .. rest .. '</font>'
 	else
-		richtext = '<font color="rgb(' .. CC.cols[color] .. ')">' .. text .. '</font>'
+		richtext = '<font color="rgb(' .. ColoredConsole.Colors[color] .. ')">' .. text .. '</font>'
 	end
 
 	if size then
@@ -104,25 +104,25 @@ function CC.print(color, text, size)
 		)
 	end
 
-	CC.registry[text] = richtext
+	ColoredConsole.Registry[text] = richtext
 	print(text)
 end
 
 function API.Print(message: string)
-	CC.print("o", "[Sprout]: " .. message)
+	ColoredConsole.print("o", "[Sprout]: " .. message)
 end
 
 function API.Warn(message: string)
-	CC.print("w", "[Sprout]: " .. message)
+	ColoredConsole.print("w", "[Sprout]: " .. message)
 end
 getgenv().DWAPIL_Warn = API.Warn
 
 function API.Error(message: string)
-	CC.print("err", "[Sprout]: " .. message)
+	ColoredConsole.print("err", "[Sprout]: " .. message)
 end
 
 function API.Success(message: string)
-	CC.print("succ", "[Sprout]: " .. message)
+	ColoredConsole.print("succ", "[Sprout]: " .. message)
 end
 
 function API.Assert(condition: any, message: string)
@@ -928,7 +928,9 @@ function API.NearTwisted(player: Instance?, studs: number?, raycastCheck: boolea
 			end
 
 			if twistedpos then
-				local distance = (twistedpos - theirroot.Position).Magnitude
+				local flatoffset = Vector3.new(twistedpos.X - theirroot.Position.X, 0, twistedpos.Z - theirroot.Position.Z)
+				local distance = flatoffset.Magnitude
+				
 				if distance <= studs then
 					if raycastCheck then
 						local origin = theirroot.Position
