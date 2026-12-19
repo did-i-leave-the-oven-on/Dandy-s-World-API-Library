@@ -150,30 +150,8 @@ end
 -------------------------------------------------------------------------------------------------------------------------------
 
 -- player variables
-local plr = plrs.LocalPlayer
-local plrgui = plr:WaitForChild("PlayerGui")
-
-local char = plr.Character or nil
-local root = char and char:WaitForChild("HumanoidRootPart") or nil
-local hum = char and char:FindFirstChild("Humanoid") or nil
-local plrstats = char and char:FindFirstChild("Stats") or nil
-
-function API.UpdateCharacterRefs()
-	char = (ws:FindFirstChild("InGamePlayers") and ws.InGamePlayers:FindFirstChild(plr.Name)) or plr.Character
-
-	if char then
-		root = char:WaitForChild("HumanoidRootPart") or nil
-		hum = char:FindFirstChild("Humanoid") or nil
-		plrstats = char:FindFirstChild("Stats") or nil
-	end
-end
-
-API.UpdateCharacterRefs()
-plr.CharacterAdded:Connect(API.UpdateCharacterRefs)
-
-if ws:FindFirstChild("InGamePlayers") then
-	ws.InGamePlayers.ChildAdded:Connect(API.UpdateCharacterRefs)
-end
+local me = plrs.LocalPlayer
+local playergui = me:WaitForChild("PlayerGui")
 
 -------------------------------------------------------------------------------------------------------------------------------
 
@@ -441,7 +419,7 @@ print("Currently " .. hammertime .. " in the break room") → "Currently not in 
 function API.FetchItemInPlayerInventorySlot(player: Instance?, slot: number?)
 	API.Assert(API.InRun == true, ".FetchItemInPlayerInventorySlot: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".FetchItemInPlayerInventorySlot: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 	API.Assert(slot ~= nil and typeof(slot) == "number", ".FetchItemInPlayerInventorySlot: Invalid \"slot\" parameter. Make sure \"slot\" exists and is a number.")
@@ -472,8 +450,8 @@ function API.FetchItemInPlayerInventorySlot(player: Instance?, slot: number?)
 end --[[
 example usage:
 
-print(API.FetchItemInPlayerInventorySlot(plr, 1)) → "Bandage"
-print(API.FetchItemInPlayerInventorySlot(plr, 3)) → "None"
+print(API.FetchItemInPlayerInventorySlot(me, 1)) → "Bandage"
+print(API.FetchItemInPlayerInventorySlot(me, 3)) → "None"
 
 local thisguy = plrs.ThisGuy
 print(thisguy.Name .. " has a " .. API.FetchItemInPlayerInventorySlot(thisguy, 2)) → "ThisGuy has a Valve"
@@ -482,7 +460,7 @@ print(thisguy.Name .. " has a " .. API.FetchItemInPlayerInventorySlot(thisguy, 2
 function API.FetchPlayerTrinketSlot(player: Instance?, slot: number?)
 	API.Assert(API.InRun == true, ".FetchPlayerTrinketSlot: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".FetchPlayerTrinketSlot: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 	API.Assert(slot ~= nil and typeof(slot) == "number", ".FetchPlayerTrinketSlot: Invalid \"slot\" parameter. Make sure \"slot\" exists and is a number.")
@@ -493,8 +471,8 @@ function API.FetchPlayerTrinketSlot(player: Instance?, slot: number?)
 end --[[
 example usage:
 
-print(API.FetchPlayerTrinketSlot(plr, 1)) → "Vee Remote"
-print(API.FetchPlayerTrinketSlot(plr, 2)) → "None"
+print(API.FetchPlayerTrinketSlot(me, 1)) → "Vee Remote"
+print(API.FetchPlayerTrinketSlot(me, 2)) → "None"
 
 local thisguy = plrs.ThisGuy
 print(thisguy.Name .. " has a " .. API.FetchPlayerTrinketSlot(thisguy, 1) .. " equipped") → "ThisGuy has a Vee Remote equipped"
@@ -540,7 +518,7 @@ print(#twisteds:GetChildren() .. " twisteds are on the floor") → "3 twisteds a
 function API.GetPlayerInfo(player: Instance?, give: string?, mapNames: boolean?)
 	API.Assert(API.InRun == true, ".GetPlayerInfo: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 	give = give or "table" -- toon, health, tapes, extracting, walkSpeed, runSpeed, icon, inventorySlot1, inventorySlot2, inventorySlot3, inventorySlot4, trinketSlot1, trinketSlot2, abilityActive, dead, table
 	mapNames = mapNames or false
 
@@ -548,11 +526,11 @@ function API.GetPlayerInfo(player: Instance?, give: string?, mapNames: boolean?)
 	API.Assert(give ~= nil and typeof(give) == "string", ".GetPlayerInfo: Invalid \"give\" parameter. Make sure \"give\" is a string.")
 	API.Assert(mapNames ~= nil and typeof(mapNames) == "boolean", ".GetPlayerInfo: Invalid \"mapNames\" parameter. Make sure \"mapNames\" is a boolean.")
 
-	local plrchar = player.Character
-	local plrhum = plrchar and plrchar:FindFirstChildWhichIsA("Humanoid")
+	local theircharacter = player.Character
+	local theirhumanoid = theircharacter and theircharacter:FindFirstChildWhichIsA("Humanoid")
 
-	local plrconfig = plrchar and plrchar:FindFirstChild("Config")
-	local plrstats = plrchar and plrchar:FindFirstChild("Stats")
+	local config = theircharacter and theircharacter:FindFirstChild("Config")
+	local theirstats = theircharacter and theircharacter:FindFirstChild("Stats")
 	local plrgamestats = API.GameInfoFolder and API.GameInfoFolder:FindFirstChild("PlayerStats") and API.GameInfoFolder.PlayerStats:FindFirstChild(player.Name)
 
 	local toon = player:GetAttribute("ToonName") or ""
@@ -560,15 +538,15 @@ function API.GetPlayerInfo(player: Instance?, give: string?, mapNames: boolean?)
 		toon = API.MapName(toon)
 	end
 
-	local walkspeedbase = (plrstats and plrstats:FindFirstChild("WalkSpeed")) and plrstats.WalkSpeed.Value or 0
-	local walkspeedmodifier = (plrstats and plrstats:FindFirstChild("SpeedModifier")) and plrstats.SpeedModifier.Value or 1
+	local walkspeedbase = (theirstats and theirstats:FindFirstChild("WalkSpeed")) and theirstats.WalkSpeed.Value or 0
+	local walkspeedmodifier = (theirstats and theirstats:FindFirstChild("SpeedModifier")) and theirstats.SpeedModifier.Value or 1
 
-	local runspeedbase = (plrstats and plrstats:FindFirstChild("RunSpeed")) and plrstats.RunSpeed.Value or 0
-	local runspeedmodifier = (plrstats and plrstats:FindFirstChild("RunSpeedModifier")) and plrstats.RunSpeedModifier.Value or 1
+	local runspeedbase = (theirstats and theirstats:FindFirstChild("RunSpeed")) and theirstats.RunSpeed.Value or 0
+	local runspeedmodifier = (theirstats and theirstats:FindFirstChild("RunSpeedModifier")) and theirstats.RunSpeedModifier.Value or 1
 
 	local abilityactive = false
-	if plrchar and plrchar:FindFirstChild("Abilities") then
-		for _, ability in pairs(plrchar.Abilities:GetChildren()) do
+	if theircharacter and theircharacter:FindFirstChild("Abilities") then
+		for _, ability in pairs(theircharacter.Abilities:GetChildren()) do
 			if ability:FindFirstChild("CurrentCooldown") and ability.CurrentCooldown.Value == 0 then
 				abilityactive = true
 				break
@@ -578,12 +556,12 @@ function API.GetPlayerInfo(player: Instance?, give: string?, mapNames: boolean?)
 
 	local data = {
 		toon = toon,
-		health = plrhum and plrhum.Health or 0,
+		health = theirhumanoid and theirhumanoid.Health or 0,
 		tapes = (plrgamestats and plrgamestats:FindFirstChild("SurvivalPoints")) and plrgamestats.SurvivalPoints.Value or 0,
-		extracting = plrchar and plrchar:FindFirstChild("Decoding") and plrchar.Decoding.Value or nil,
+		extracting = theircharacter and theircharacter:FindFirstChild("Decoding") and theircharacter.Decoding.Value or nil,
 		walkSpeed = walkspeedbase * walkspeedmodifier,
 		runSpeed = runspeedbase * runspeedmodifier,
-		icon = (plrconfig and plrconfig:FindFirstChild("Icon")) and plrconfig.Icon.Texture or "rbxassetid://0",
+		icon = (config and config:FindFirstChild("Icon")) and config.Icon.Texture or "rbxassetid://0",
 		inventorySlot1 = API.FetchItemInPlayerInventorySlot and API.FetchItemInPlayerInventorySlot(player, 1) or nil,
 		inventorySlot2 = API.FetchItemInPlayerInventorySlot and API.FetchItemInPlayerInventorySlot(player, 2) or nil,
 		inventorySlot3 = API.FetchItemInPlayerInventorySlot and API.FetchItemInPlayerInventorySlot(player, 3) or nil,
@@ -602,8 +580,8 @@ function API.GetPlayerInfo(player: Instance?, give: string?, mapNames: boolean?)
 end --[[
 example usage:
 
-print(API.GetPlayerInfo(plr, "toon")) → "Poppy"
-print(API.GetPlayerInfo(plr, "health") .. " HP") → "100 HP"
+print(API.GetPlayerInfo(me, "toon")) → "Poppy"
+print(API.GetPlayerInfo(me, "health") .. " HP") → "100 HP"
 
 local thisguy = plrs.ThisGuy
 local info = API.GetPlayerInfo(thisguy)
@@ -613,7 +591,7 @@ print(API.GetPlayerInfo(thisguy, "dead") and "dead" or "alive") → "alive"
 ]]
 
 function API.Exists(player: Instance?)
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".Exists: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 
@@ -801,7 +779,7 @@ function API.TrinketActiveFor(trinket: string?, player: Instance?)
 	API.Assert(API.InRun == true, ".TrinketActiveFor: You can only use this function in a run.")
 
 	trinket = trinket or "VeeRemote" -- Alarm, CardboardArmor, ClownHorn, MemoryLocket, PullToy, RibbonSpool, SavoryCharm, VanityMirror, VeeRemote, Wrench
-	player = player or plr
+	player = player or me
 
 	API.Assert(trinket ~= nil and typeof(trinket) == "string", ".TrinketActiveFor: Invalid \"trinket\" parameter. Make sure \"trinket\" is a string.")
 	API.Assert(player ~= nil and player:IsA("Player"), ".TrinketActiveFor: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
@@ -835,7 +813,7 @@ end
 ]]
 
 function API.GetMachineTypeOfPlayerExtracting(player: Instance?)
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".GetMachineTypeOfPlayerExtracting: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 
@@ -874,7 +852,7 @@ allan please add details
 function API.GetPlayerToon(player: Instance?)
 	API.Assert(API.InRun == true, ".GetPlayerToon: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".GetPlayerToon: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 
@@ -891,7 +869,7 @@ print(thisguy.Name .. " is playing as " .. API.GetPlayerToon(thisguy)) → "This
 function API.PlayerCanUseAbility(player: Instance?)
 	API.Assert(API.InRun == true, ".PlayerCanUseAbility: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".PlayerCanUseAbility: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 
@@ -914,7 +892,7 @@ function API.NearTwisted(player: Instance?, studs: number?, raycastCheck: boolea
 	API.Assert(API.InRun == true, ".NearTwisted: You can only use this function in a run.")
 	API.Assert(studs ~= nil and typeof(studs) == "number", ".NearTwisted: Invalid \"studs\" parameter. Make sure \"studs\" exists and is a number.")
 
-	player = player or plr
+	player = player or me
 	studs = studs or 20
 	raycastCheck = raycastCheck or false
 
@@ -1374,7 +1352,7 @@ print(info.mappedName .. " (" .. info.rarity .. ") | sight radius: " .. info.sig
 function API.GetTwistedsChasingPlayer(player: Instance?, give: string?, mapNames: boolean?)
 	API.Assert(API.InRun == true, ".GetTwistedsChasingPlayer: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 	give = give or "table" -- table, stringList, number
 	mapNames = mapNames or false
 
@@ -1422,7 +1400,7 @@ function API.GetTwistedsChasingPlayer(player: Instance?, give: string?, mapNames
 end --[[
 example usage:
 
-print(API.GetTwistedsChasingPlayer(plr, "stringList", true) .. " are chasing you") → "Twisted Boxten, Twisted Cosmo, Twisted Sprout are chasing you"
+print(API.GetTwistedsChasingPlayer(me, "stringList", true) .. " are chasing you") → "Twisted Boxten, Twisted Cosmo, Twisted Sprout are chasing you"
 
 local thisguy = plrs.ThisGuy
 print(API.GetTwistedsChasingPlayer(thisguy, "stringList") .. " are chasing " .. thisguy.Name) → "BoxtenMonster, CosmoMonster, SproutMonster are chasing ThisGuy"
@@ -1666,7 +1644,7 @@ end
 function API.GetPlayerLastHitBy(player: Instance?, mapName: boolean?)
 	API.Assert(API.InRun == true, ".GetPlayerLastHitBy: You can only use this function in a run.")
 
-	player = player or plr
+	player = player or me
 	mapName = mapName or false
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".GetPlayerLastHitBy: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
@@ -1715,7 +1693,7 @@ function API.GetTwistedResearchFromPlayer(twisted: Instance? | string?, player: 
 
 	API.Assert(twisted ~= nil and (typeof(twisted) == "Instance" or typeof(twisted) == "string"), ".GetTwistedResearchFromPlayer: Invalid \"twisted\" parameter. Make sure \"twisted\" exists and is an Instance or a string.")
 
-	player = player or plr
+	player = player or me
 
 	API.Assert(player ~= nil and player:IsA("Player"), ".GetTwistedResearchFromPlayer: Invalid \"player\" parameter. Make sure \"player\" is a Player.")
 
@@ -1802,7 +1780,7 @@ if API.InRun then
 		API.RoomFolder.ChildAdded:Connect(API.UpdateGameRefs)
 		API.RoomFolder.ChildRemoved:Connect(API.UpdateGameRefs)
 
-		plrgui:WaitForChild("HUD"):WaitForChild("Topbar"):WaitForChild("FloorStatus"):WaitForChild("FloorNumber"):GetPropertyChangedSignal("Text"):Connect(API.UpdateGameRefs)
+		playergui:WaitForChild("HUD"):WaitForChild("Topbar"):WaitForChild("FloorStatus"):WaitForChild("FloorNumber"):GetPropertyChangedSignal("Text"):Connect(API.UpdateGameRefs)
 	end)
 end
 
