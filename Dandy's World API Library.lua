@@ -479,32 +479,35 @@ print(thisguy.Name .. " has a " .. API.FetchPlayerTrinketSlot(thisguy, 1) .. " e
 ]]
 
 function API.Get(ins: string?)
-	API.Assert(API.InRun == true, ".Get: You can only use this function in a run.")
-	API.Assert(ins ~= nil and typeof(ins) == "string", ".Get: Invalid \"ins\" parameter. Make sure \"ins\" is a string.")
+    API.Assert(ins ~= nil and typeof(ins) == "string", ".Get: Invalid \"ins\" parameter. Make sure \"ins\" is a string.")
 
-	ins = string.lower(ins)
+    ins = string.lower(ins)
 
-	if ins == "room" then
-		return API.RoomFolder:FindFirstChildWhichIsA("Model") or nil
-	elseif ins == "freearea" or ins == "free area" then
-		return API.FreeAreaFolder
-	elseif ins == "players" then
-		return API.PlayersFolder
-	elseif ins == "items" then
-		return API.ItemsFolder
-	elseif ins == "twisteds" then
-		return API.TwistedsFolder
-	elseif ins == "machines" then
-		return API.MachinesFolder
-	elseif ins == "starpillows" or ins == "star pillows" then
-		return API.StarPillowsFolder
-	elseif ins == "losts" or ins == "spectatorghosts" or ins == "spectators" then
-		return API.LostsFolder
-	elseif ins == "elevator" then
-		return API.Elevator
-	elseif ins == "fakelevator" or ins == "brokenelevator" or ins == "broken elevator" then
-		return API.FakeElevator
-	end
+    if ins ~= "players" then
+        API.Assert(API.InRun == true, ".Get: You can only use this function in a run.")
+    end
+
+    if ins == "room" then
+        return API.RoomFolder:FindFirstChildWhichIsA("Model") or nil
+    elseif ins == "freearea" or ins == "free area" then
+        return API.FreeAreaFolder
+    elseif ins == "players" then
+        return API.PlayersFolder
+    elseif ins == "items" then
+        return API.ItemsFolder
+    elseif ins == "twisteds" then
+        return API.TwistedsFolder
+    elseif ins == "machines" then
+        return API.MachinesFolder
+    elseif ins == "starpillows" or ins == "star pillows" then
+        return API.StarPillowsFolder
+    elseif ins == "losts" or ins == "spectatorghosts" or ins == "spectators" then
+        return API.LostsFolder
+    elseif ins == "elevator" then
+        return API.Elevator
+    elseif ins == "fakelevator" or ins == "brokenelevator" or ins == "broken elevator" then
+        return API.FakeElevator
+    end
 end --[[
 example usage:
 
