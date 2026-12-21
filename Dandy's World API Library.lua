@@ -308,38 +308,37 @@ print(API.SpaceCamelCased("None")) → "None"
 ]]
 
 function API.MapName(name: string?)
-	API.Assert(name ~= nil and typeof(name) == "string", ".MapName: Invalid \"name\" parameter. Make sure \"name\" exists and is a string.")
+    API.Assert(name ~= nil and typeof(name) == "string", ".MapName: Invalid \"name\" parameter. Make sure \"name\" exists and is a string.")
 
-	if name:find("Monster") or name:find("Twisted") then
-		name = string.gsub(name, "Monster", "")
-		name = string.gsub(name, "Twisted", "")
+    if name:find("Monster") or name:find("Twisted") then
+        local stripped = name:gsub("Monster", ""):gsub("Twisted", "")
 
-		if name == "RazzleDazzle" then
-			name = "Razzle & Dazzle"
-		elseif name == "Blott" then
-			name = "Blot"
-		end
-		return "Twisted " .. name
-	end
+        if stripped == "RazzleDazzle" then
+            stripped = "Razzle & Dazzle"
+        elseif stripped == "Blott" then
+            stripped = "Blot"
+        end
 
-	if name == "RazzleDazzle" then
-		return "Razzle & Dazzle"
-	elseif name == "Blott" then
-		return "Blot"
-	end
+        return "Twisted " .. stripped
+    end
 
-	if replicatedstorage:FindFirstChild("ItemModules") and replicatedstorage.ItemModules:FindFirstChild(name) then
-		local module = replicatedstorage.ItemModules[name]
+    if name == "RazzleDazzle" then
+        return "Razzle & Dazzle"
+    elseif name == "Blott" then
+        return "Blot"
+    end
 
-		if module then
-			local t = require(replicatedstorage.ItemModules[name])
-			if t and t.Name then
-				return t.Name
-			end
-		end
-	end
+    local modules = replicatedstorage:FindFirstChild("ItemModules")
 
-	return API.ItemNameMaps[name] or API.InvertedItemNameMaps[name] or name
+    local module = modules and modules:FindFirstChild(name)
+    if module and module:IsA("ModuleScript") then
+        local got, fetched = pcall(require, module)
+        if got and type(fetched) == "table" and fetched.Name then
+            return fetched.Name
+        end
+    end
+
+    return API.ItemNameMaps[name] or API.InvertedItemNameMaps[name] or name
 end --[[
 example usage:
 
