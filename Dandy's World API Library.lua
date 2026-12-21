@@ -21,13 +21,13 @@ local tisha = loadstring(game:HttpGet("https://raw.githubusercontent.com/did-i-l
 -------------------------------------------------------------------------------------------------------------------------------
 
 -- services
-local ws = cloneref(game:GetService("Workspace"))
-local plrs = cloneref(game:GetService("Players"))
-local rst = cloneref(game:GetService("ReplicatedStorage"))
+local workspace = cloneref(game:GetService("Workspace"))
+local players = cloneref(game:GetService("Players"))
+local replicatedstorage = cloneref(game:GetService("ReplicatedStorage"))
 local coregui = cloneref(game:GetService("CoreGui"))
 
-local rs = cloneref(game:GetService("RunService"))
-local https = cloneref(game:GetService("HttpService"))
+local runservice = cloneref(game:GetService("RunService"))
+local httpservice = cloneref(game:GetService("HttpService"))
 
 local request = request or (syn and syn.request) or (http and http.request)
 local placeid = game.PlaceId
@@ -50,7 +50,7 @@ local ColoredConsole = {
 }
 
 if coloredconsole then
-	rs.Heartbeat:Connect(function()
+	runservice.Heartbeat:Connect(function()
 		local devconsole = coregui:FindFirstChild("DevConsoleMaster")
 		if not devconsole then return end
 
@@ -150,7 +150,7 @@ end
 -------------------------------------------------------------------------------------------------------------------------------
 
 -- player variables
-local me = plrs.LocalPlayer
+local me = players.LocalPlayer
 local playergui = me:WaitForChild("PlayerGui")
 
 -------------------------------------------------------------------------------------------------------------------------------
@@ -164,12 +164,12 @@ API.InLobby = placeid == API.LobbyPlaceID
 API.InRun = placeid == API.RunPlaceID
 API.InRoleplayServer = placeid == API.RoleplayServerID
 
-API.PlayersFolder = API.InRun and ws:WaitForChild("InGamePlayers") or ws:WaitForChild("Players") or nil
-API.Elevator = API.InRun and ws:WaitForChild("Elevators"):WaitForChild("Elevator") or nil
+API.PlayersFolder = API.InRun and workspace:FindFirstChild("InGamePlayers") or workspace:FindFirstChild("Players") or nil
+API.Elevator = API.InRun and workspace:FindFirstChild("Elevators"):FindFirstChild("Elevator") or nil
 API.FakeElevator = nil
-API.GameInfoFolder = API.InRun and ws:WaitForChild("Info") or nil
-API.RoomFolder = API.InRun and ws:WaitForChild("CurrentRoom") or nil
-API.LostsFolder = API.InRun and ws:WaitForChild("SpectatorGhosts") or nil
+API.GameInfoFolder = API.InRun and workspace:FindFirstChild("Info") or nil
+API.RoomFolder = API.InRun and workspace:FindFirstChild("CurrentRoom") or nil
+API.LostsFolder = API.InRun and workspace:FindFirstChild("SpectatorGhosts") or nil
 
 API.TwistedsFolder = nil
 API.ItemsFolder = nil
@@ -328,11 +328,11 @@ function API.MapName(name: string?)
 		return "Blot"
 	end
 
-	if rst:FindFirstChild("ItemModules") and rst.ItemModules:FindFirstChild(name) then
-		local module = rst.ItemModules[name]
+	if replicatedstorage:FindFirstChild("ItemModules") and replicatedstorage.ItemModules:FindFirstChild(name) then
+		local module = replicatedstorage.ItemModules[name]
 
 		if module then
-			local t = require(rst.ItemModules[name])
+			local t = require(replicatedstorage.ItemModules[name])
 			if t and t.Name then
 				return t.Name
 			end
@@ -453,7 +453,7 @@ example usage:
 print(API.FetchItemInPlayerInventorySlot(me, 1)) → "Bandage"
 print(API.FetchItemInPlayerInventorySlot(me, 3)) → "None"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(thisguy.Name .. " has a " .. API.FetchItemInPlayerInventorySlot(thisguy, 2)) → "ThisGuy has a Valve"
 ]]
 
@@ -474,7 +474,7 @@ example usage:
 print(API.FetchPlayerTrinketSlot(me, 1)) → "Vee Remote"
 print(API.FetchPlayerTrinketSlot(me, 2)) → "None"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(thisguy.Name .. " has a " .. API.FetchPlayerTrinketSlot(thisguy, 1) .. " equipped") → "ThisGuy has a Vee Remote equipped"
 ]]
 
@@ -583,7 +583,7 @@ example usage:
 print(API.GetPlayerInfo(me, "toon")) → "Poppy"
 print(API.GetPlayerInfo(me, "health") .. " HP") → "100 HP"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 local info = API.GetPlayerInfo(thisguy)
 print(thisguy.Name .. " is playing as " .. info.toon .. " and currently has " .. info.tapes .. " tapes") → "ThisGuy is playing as Shelly and currently has 12 tapes"
 
@@ -599,7 +599,7 @@ function API.Exists(player: Instance?)
 end --[[
 example usage:
 
-print(API.Exists(plrs.ThisGuy) and "exists" or "doesn't exist yet") → "ThisGuy exists"
+print(API.Exists(players.ThisGuy) and "exists" or "doesn't exist yet") → "ThisGuy exists"
 ]]
 
 function API.GetPlayersAlive(give: string?, toonify: boolean?)
@@ -612,7 +612,7 @@ function API.GetPlayersAlive(give: string?, toonify: boolean?)
 	API.Assert(toonify ~= nil and typeof(toonify) == "boolean", ".GetPlayersAlive: Invalid \"toonify\" parameter. Make sure \"toonify\" is a boolean.")
 
 	local alive = {}
-	for _, player in ipairs(plrs:GetPlayers()) do
+	for _, player in ipairs(players:GetPlayers()) do
 		local dead = API.GetPlayerInfo(player, "dead")
 		if not dead then
 			table.insert(alive, player)
@@ -662,7 +662,7 @@ function API.GetPlayersInElevator(give: string?, toonify: boolean?)
 		return {} 
 	end
 
-	local overlapping = ws:GetPartsInPart(hitbox)
+	local overlapping = workspace:GetPartsInPart(hitbox)
 	local inside = {}
 	local checked = {}
 
@@ -670,7 +670,7 @@ function API.GetPlayersInElevator(give: string?, toonify: boolean?)
 		if part.Name == "HumanoidRootPart" then
 			local character = part.Parent
 			if character and character:FindFirstChild("Humanoid") then
-				local player = plrs:GetPlayerFromCharacter(character)
+				local player = players:GetPlayerFromCharacter(character)
 				if player and not checked[player] then
 					checked[player] = true
 					table.insert(inside, player)
@@ -719,14 +719,14 @@ function API.GetPlayersOutOfElevator(give: string?, toonify: boolean?)
 	local playersinside = {}
 
 	if hitbox then
-		local overlapping = ws:GetPartsInPart(hitbox)
+		local overlapping = workspace:GetPartsInPart(hitbox)
 		local checked = {}
 
 		for _, part in ipairs(overlapping) do
 			if part.Name == "HumanoidRootPart" then
 				local character = part.Parent
 				if character and character:FindFirstChild("Humanoid") then
-					local player = plrs:GetPlayerFromCharacter(character)
+					local player = players:GetPlayerFromCharacter(character)
 					if player and not checked[player] then
 						checked[player] = true
 						table.insert(playersinside, player)
@@ -742,7 +742,7 @@ function API.GetPlayersOutOfElevator(give: string?, toonify: boolean?)
 	end
 
 	local outside = {}
-	for _, player in ipairs(plrs:GetPlayers()) do
+	for _, player in ipairs(players:GetPlayers()) do
 		if not insidemapped[player] then
 			table.insert(outside, player)
 		end
@@ -804,7 +804,7 @@ example usage:
 
 print(API.TrinketActiveFor("VeeRemote")) → true
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(API.TrinketActiveFor("Wrench", thisguy)) → false
 
 if API.TrinketActiveFor("DuckToy") then
@@ -862,7 +862,7 @@ example usage:
 
 print("You are playing as " .. API.GetPlayerToon()) → "You are playing as Boxten"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(thisguy.Name .. " is playing as " .. API.GetPlayerToon(thisguy)) → "ThisGuy is playing as Cosmo"
 ]]
 
@@ -879,7 +879,7 @@ example usage:
 
 print(API.PlayerCanUseAbility()) → true
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 local thisguycan = API.PlayerCanUseAbility(thisguy) and "" or "not"
 print(thisguy.Name .. " can" .. thisguycan .. " use their ability") → "ThisGuy cannot use their ability"
 
@@ -941,7 +941,7 @@ function API.NearTwisted(player: Instance?, studs: number?, raycastCheck: boolea
 						params.FilterDescendantsInstances = {theirchar, obj}
 						params.IgnoreWater = true
 
-						local result = ws:Raycast(origin, direction, params)
+						local result = workspace:Raycast(origin, direction, params)
 						if not result then
 							return true
 						end
@@ -957,13 +957,13 @@ function API.NearTwisted(player: Instance?, studs: number?, raycastCheck: boolea
 end --[[
 example usage:
 
-if API.NearTwisted(plrs.ThisGuy, 20) then
+if API.NearTwisted(players.ThisGuy, 20) then
 	warn("ThisGuy is 20 studs near a Twisted") → "ThisGuy is 20 studs near a Twisted"
 else
 	print("ThisGuy is not 20 studs near a Twisted") → "ThisGuy is not 20 studs near a Twisted"
 end
 
-if API.NearTwisted(plrs.ThisGuy, API.GetTwistedInfo(API.GetTwistedInfo(API.Get("twisteds").BoxtenMonster, "sightRadius"), true) then
+if API.NearTwisted(players.ThisGuy, API.GetTwistedInfo(API.GetTwistedInfo(API.Get("twisteds").BoxtenMonster, "sightRadius"), true) then
 	warn("ThisGuy is 20 studs within Twisted Boxten's sight") → "ThisGuy is 20 studs within Twisted Boxten's sight"
 else
 	print("ThisGuy is not 20 studs within Twisted Boxten's sight") → "ThisGuy is not 20 studs within Twisted Boxten's sight"
@@ -1404,7 +1404,7 @@ example usage:
 
 print(API.GetTwistedsChasingPlayer(me, "stringList", true) .. " are chasing you") → "Twisted Boxten, Twisted Cosmo, Twisted Sprout are chasing you"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(API.GetTwistedsChasingPlayer(thisguy, "stringList") .. " are chasing " .. thisguy.Name) → "BoxtenMonster, CosmoMonster, SproutMonster are chasing ThisGuy"
 ]]
 
@@ -1634,11 +1634,11 @@ local function monitorcharacter(character)
 end
 
 if API.InRun then
-	for _, p in ipairs(plrs:GetPlayers()) do
+	for _, p in ipairs(players:GetPlayers()) do
 		if p.Character then task.spawn(monitorcharacter, p.Character) end
 		mainmaid:give(p.CharacterAdded:Connect(monitorcharacter))
 	end
-	mainmaid:give(plrs.PlayerAdded:Connect(function(p)
+	mainmaid:give(players.PlayerAdded:Connect(function(p)
 		mainmaid:give(p.CharacterAdded:Connect(monitorcharacter))
 	end))
 end
@@ -1667,7 +1667,7 @@ example usage:
 
 print("You were last hit by " .. API.GetPlayerLastHitBy(game.Players.LocalPlayer, true)) → "You were last hit by Twisted Boxten"
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 print(thisguy.Name .. " was last hit by " .. API.GetPlayerLastHitBy(thisguy)) → "ThisGuy was last hit by CosmoMonster"
 ]]
 
@@ -1704,7 +1704,7 @@ function API.GetTwistedResearchFromPlayer(twisted: Instance? | string?, player: 
 		twisted = twisted.Name
 	end
 
-	local researchfolder = rst:FindFirstChild("PlayerData"):FindFirstChild(playerid):FindFirstChild("Research") or nil
+	local researchfolder = replicatedstorage:FindFirstChild("PlayerData"):FindFirstChild(playerid):FindFirstChild("Research") or nil
 	local research = researchfolder and researchfolder:FindFirstChild(twisted)
 
 	return research and research.Value or 0
@@ -1714,7 +1714,7 @@ example usage:
 local boxtenresearch = API.GetTwistedResearchFromPlayer(API.Get("twisteds").BoxtenMonster)
 print(boxtenresearch) → 100
 
-local thisguy = plrs.ThisGuy
+local thisguy = players.ThisGuy
 local cosmoresearch = API.GetTwistedResearchFromPlayer("CosmoMonster", thisguy)
 print(thisguy.Name .. "'s research on Twisted Cosmo: " .. cosmoresearch .. "%") → "ThisGuy's research on Twisted Cosmo: 69%"
 ]]
@@ -1728,7 +1728,7 @@ local function bywiki(template)
 	local ok, response = pcall(request, {Url = encoded, Method = "GET"})
 	if not ok or not response or not response.Body then return nil end
 
-	local ok2, data = pcall(https.JSONDecode, https, response.Body)
+	local ok2, data = pcall(httpservice.JSONDecode, httpservice, response.Body)
 	if not ok2 or not data or not data.parse then return nil end
 
 	return data.parse.wikitext["*"]
