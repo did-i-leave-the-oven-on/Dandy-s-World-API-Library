@@ -81,6 +81,11 @@ if coloredconsole then
 end
 
 function ColoredConsole.print(color, text, size)
+	if not coloredconsole then
+		print(text)
+		return
+	end
+	
 	if not ColoredConsole.Colors[color] then return end
 	text = tostring(text)
 
