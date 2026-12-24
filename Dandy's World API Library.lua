@@ -81,11 +81,6 @@ if coloredconsole then
 end
 
 function ColoredConsole.print(color, text, size)
-	if not coloredconsole then
-		print(text)
-		return
-	end
-	
 	if not ColoredConsole.Colors[color] then return end
 	text = tostring(text)
 
@@ -1027,41 +1022,67 @@ for _, twisted in ipairs(API.GetTwistedsOnFloor()) do
 end
 ]]
 
-function API.GetItemsOnFloor(give: string?, mapNames: boolean?)
-	API.Assert(API.InRun == true, ".GetItemsOnFloor: You can only use this function in a run.")
+function API.GetItemsOnFloor(give: string?, mapNames: boolean?, numberize: boolean?)
+    API.Assert(API.InRun == true, ".GetItemsOnFloor: You can only use this function in a run.")
 
-	give = give or "table" -- table, stringList, number
-	mapNames = mapNames or false
+    give = give or "table" -- table, stringList, number
+    mapNames = mapNames or false
+    numberize = numberize or false
 
-	API.Assert(give ~= nil and typeof(give) == "string", ".GetItemsOnFloor: Invalid \"give\" parameter. Make sure \"give\" is a string.")
-	API.Assert(mapNames ~= nil and typeof(mapNames) == "boolean", ".GetItemsOnFloor: Invalid \"mapNames\" parameter. Make sure \"mapNames\" is a boolean.")
+    API.Assert(give ~= nil and typeof(give) == "string", ".GetItemsOnFloor: Invalid \"give\" parameter. Make sure \"give\" is a string.")
+    API.Assert(mapNames ~= nil and typeof(mapNames) == "boolean", ".GetItemsOnFloor: Invalid \"mapNames\" parameter. Make sure \"mapNames\" is a boolean.")
+    API.Assert(numberize ~= nil and typeof(numberize) == "boolean", ".GetItemsOnFloor: Invalid \"numberize\" parameter. Make sure \"numberize\" is a boolean.")
 
-	local itemsfolder = API.Get("items")
-	local items = {}
+    local itemsfolder = API.Get("items")
+    local items = {}
 
-	if itemsfolder then
-		for _, obj in ipairs(itemsfolder:GetChildren()) do
-			if typeof(obj) == "Instance" then
-				table.insert(items, obj)
-			end
-		end
-	end
+    if itemsfolder then
+        for _, obj in ipairs(itemsfolder:GetChildren()) do
+            if typeof(obj) == "Instance" then
+                table.insert(items, obj)
+            end
+        end
+    end
 
-	if give == "table" then
-		return items
-	elseif give == "stringList" or give == "tableList" then
-		local names = {}
-		for _, twisted in ipairs(items) do
-			local name = twisted.Name
-			if mapNames then
-				name = API.MapName(name) or name
-			end
-			table.insert(names, name)
-		end
-		return table.concat(names, ", ")
-	elseif give == "number" then
-		return #items
-	end
+    if give == "table" then
+        return items
+    elseif give == "stringList" or give == "tableList" then
+        local names = {}
+        local counts = {}
+        local order = {}
+
+        for _, item in ipairs(items) do
+            local name = item.Name
+            if mapNames then
+                name = API.MapName(name) or name
+            end
+
+            if numberize then
+                if not counts[name] then
+                    counts[name] = 0
+                    table.insert(order, name)
+                end
+                counts[name] += 1
+            else
+                table.insert(names, name)
+            end
+        end
+
+        if numberize then
+            for _, name in ipairs(order) do
+                local count = counts[name]
+                if count > 1 then
+                    table.insert(names, ("%s [x%d]"):format(name, count))
+                else
+                    table.insert(names, name)
+                end
+            end
+        end
+
+        return table.concat(names, ", ")
+    elseif give == "number" then
+        return #items
+    end
 end --[[
 example usage:
 
